@@ -21,6 +21,8 @@ class User extends Authenticatable
         'password',
         'role',
         'profile_image',
+        'date_of_birth',
+        'gender',
     ];
 
     protected $hidden = [

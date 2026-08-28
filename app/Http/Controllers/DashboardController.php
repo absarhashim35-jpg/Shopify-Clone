@@ -14,8 +14,9 @@ use App\Models\Video;
 use App\Models\User;
 use App\Models\Rating;
 use App\Models\Review;
+use App\Models\HeroSlide;
 
-class Dashboard extends Controller
+class DashboardController extends Controller
 {
     function index()
     {
@@ -25,7 +26,6 @@ class Dashboard extends Controller
         $totalArtists = Artist::count();
         $totalUsers = User::count();
 
-        // "This month" counts for the trend line under each stat card
         $musicThisMonth = Music::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count();
         $videosThisMonth = Video::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count();
         $albumsThisMonth = Album::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count();
@@ -108,7 +108,6 @@ class Dashboard extends Controller
             'language_name' => $req->language_name,
         ]);
         return redirect()->route('Language');
-
     }
 
 
@@ -442,12 +441,10 @@ class Dashboard extends Controller
             'language_id' => 'required|exists:language,language_id',
             'year_id' => 'required|exists:years,year_id',
             'title' => 'required|string|max:255',
-            'music_file' => 'required|file|mimes:mp3,wav,ogg,m4a|max:20480',
+            'music_file' => 'required|file|mimes:mp3,wav,ogg,m4a|max:102400',
             'thumbnail' => 'nullable|mimes:jpg,jpeg,png,webp,avif|max:4096',
         ]);
 
-        $music_path = null;
-        $thumb_path = null;
 
         if ($req->hasFile('music_file')) {
 
@@ -821,32 +818,32 @@ class Dashboard extends Controller
     }
 
     public function delete_video($id)
-{
-    $video = Video::find($id);
+    {
+        $video = Video::find($id);
 
-    if ($video) {
+        if ($video) {
 
-        if ($video->video_file) {
-            $videoPath = public_path('Dashboard_Assets/video/' . $video->video_file);
+            if ($video->video_file) {
+                $videoPath = public_path('Dashboard_Assets/video/' . $video->video_file);
 
-            if (file_exists($videoPath)) {
-                unlink($videoPath);
+                if (file_exists($videoPath)) {
+                    unlink($videoPath);
+                }
             }
+
+            if ($video->thumnail_video) {
+                $thumbnailPath = public_path('Dashboard_Assets/video_thumbnails/' . $video->thumnail_video);
+
+                if (file_exists($thumbnailPath)) {
+                    unlink($thumbnailPath);
+                }
+            }
+
+            $video->delete();
         }
 
-        if ($video->thumnail_video) {
-            $thumbnailPath = public_path('Dashboard_Assets/video_thumbnails/' . $video->thumnail_video);
-
-            if (file_exists($thumbnailPath)) {
-                unlink($thumbnailPath);
-            }
-        }
-
-        $video->delete();
+        return redirect()->route('Video');
     }
-
-    return redirect()->route('Video');
-}
 
     function detail_video($id)
     {
@@ -861,9 +858,31 @@ class Dashboard extends Controller
 
     public function store_user(Request $req)
     {
+        $req->validate([
+            'fullname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:8',
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
+            'gender' => 'nullable|in:Male,Female,Other',
+            'role' => 'required|string',
+            'profile_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ]);
+
         $image_path = null;
+
         if ($req->hasFile('profile_image')) {
-            $image_path = $req->file('profile_image')->store('profile_images', 'public');
+
+            $image = $req->file('profile_image');
+
+            $imageName = str_replace(' ', '_', $req->fullname) . '_' . time() . '.' . $image->getClientOriginalExtension();
+
+            $image->move(
+                public_path('Dashboard_Assets/user_images'),
+                $imageName
+            );
+
+            $image_path = 'Dashboard_Assets/user_images/' . $imageName;
         }
 
         User::create([
@@ -871,6 +890,7 @@ class Dashboard extends Controller
             'email' => $req->email,
             'phone' => $req->phone,
             'address' => $req->address,
+            'gender' => $req->gender,
             'password' => Hash::make($req->password),
             'role' => $req->role,
             'profile_image' => $image_path,
@@ -895,11 +915,22 @@ class Dashboard extends Controller
     {
         $user = User::find($id);
 
+        $req->validate([
+            'fullname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $id . ',id',
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
+            'gender' => 'nullable|in:Male,Female,Other',
+            'role' => 'required|string',
+            'profile_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ]);
+
         $data = [
             'fullname' => $req->fullname,
             'email' => $req->email,
             'phone' => $req->phone,
             'address' => $req->address,
+            'gender' => $req->gender,
             'role' => $req->role,
         ];
 
@@ -908,7 +939,24 @@ class Dashboard extends Controller
         }
 
         if ($req->hasFile('profile_image')) {
-            $data['profile_image'] = $req->file('profile_image')->store('profile_images', 'public');
+
+            if ($user->profile_image) {
+                $oldImage = public_path($user->profile_image);
+                if (file_exists($oldImage)) {
+                    unlink($oldImage);
+                }
+            }
+
+            $image = $req->file('profile_image');
+
+            $imageName = str_replace(' ', '_', $req->fullname) . '_' . time() . '.' . $image->getClientOriginalExtension();
+
+            $image->move(
+                public_path('Dashboard_Assets/user_images'),
+                $imageName
+            );
+
+            $data['profile_image'] = 'Dashboard_Assets/user_images/' . $imageName;
         }
 
         $user->update($data);
@@ -961,4 +1009,105 @@ class Dashboard extends Controller
         return redirect()->route('Review');
     }
 
+    function add_slide()
+    {
+        $videos = Video::all();
+        return view('Dashboard.Add-slide', compact('videos'));
+    }
+    function slider()
+    {
+        $slides = HeroSlide::with('video')->orderBy('sort_order')->get();
+        return view('Dashboard.slider', compact('slides'));
+    }
+    public function store_slide(Request $req)
+    {
+        $req->validate([
+            'badge' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'artist' => 'required|string|max:255',
+            'description' => 'required|string',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'video_id' => 'nullable|exists:video,video_id',
+        ]);
+
+        $image = $req->file('image');
+        $imageName = str_replace(' ', '_', $req->title) . '_' . time() . '.' . $image->getClientOriginalExtension();
+        $image->move(public_path('Dashboard_Assets/slider_images'), $imageName);
+
+        HeroSlide::create([
+            'badge' => $req->badge,
+            'title' => $req->title,
+            'artist' => $req->artist,
+            'description' => $req->description,
+            'image' => $imageName,
+            'video_id' => $req->video_id ?: null,
+            'sort_order' => $req->sort_order ?: 0,
+        ]);
+
+        return redirect()->route('Slider');
+    }
+
+    function edit_slide($id)
+    {
+        $slide_edit = HeroSlide::find($id);
+        $videos = Video::all();
+        return view('Dashboard.Edit-slide', compact('slide_edit', 'videos'));
+    }
+
+    public function update_slide(Request $req, $id)
+    {
+        $req->validate([
+            'badge' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'artist' => 'required|string|max:255',
+            'description' => 'required|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'video_id' => 'nullable|exists:video,video_id',
+        ]);
+
+        $slide = HeroSlide::find($id);
+
+        $data = [
+            'badge' => $req->badge,
+            'title' => $req->title,
+            'artist' => $req->artist,
+            'description' => $req->description,
+            'video_id' => $req->video_id ?: null,
+            'sort_order' => $req->sort_order ?: 0,
+        ];
+
+        if ($req->hasFile('image')) {
+            if ($slide->image) {
+                $oldImage = public_path('Dashboard_Assets/slider_images/' . $slide->image);
+                if (file_exists($oldImage)) unlink($oldImage);
+            }
+
+            $image = $req->file('image');
+            $imageName = str_replace(' ', '_', $req->title) . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('Dashboard_Assets/slider_images'), $imageName);
+            $data['image'] = $imageName;
+        }
+
+        $slide->update($data);
+
+        return redirect()->route('Slider');
+    }
+    public function delete_slide($id)
+    {
+        $slide = HeroSlide::find($id);
+
+        if ($slide) {
+
+            if ($slide->image) {
+                $imagePath = public_path('Dashboard_Assets/slider_images/' . $slide->image);
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+
+            $slide->delete();
+        }
+
+        return redirect()->route('Slider');
+    }
 }

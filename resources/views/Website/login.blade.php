@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - Spotify</title>
+<title>Login - Kalakar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -24,36 +24,107 @@
 
   <h1 class="welcome-title">Welcome back</h1>
 
-  @if ($errors->any())
-    <div class="alert alert-danger w-100" role="alert">
-      {{ $errors->first() }}
-    </div>
-  @endif
 
-  <form class="login-form w-100" action="{{ route('login.attempt') }}" method="POST">
+
+ <form class="login-form w-100" action="{{ route('website_login.store') }}" method="POST">
     @csrf
 
-    <label for="email" class="form-label email-label">Email</label>
-    <input type="email" class="form-control email-input" id="email" name="email" value="{{ old('email') }}" placeholder="" required autofocus>
+    <label for="email" class="form-label email-label">
+        Email
+    </label>
 
-    <label for="password" class="form-label email-label mt-3">Password</label>
-    <input type="password" class="form-control email-input" id="password" name="password" >
+    <input
+        type="email"
+        class="form-control email-input @error('email') is-invalid @enderror"
+        id="email"
+        name="email"
+        value="{{ old('email') }}"
+        required
+        autofocus
+    >
+
+    @error('email')
+        <div class="text-danger mt-2">
+            {{ $message }}
+        </div>
+    @enderror
+
+
+    <label for="password" class="form-label email-label mt-3">
+        Password
+    </label>
+
+   <div class="position-relative">
+    <input
+        type="password"
+        class="form-control email-input @error('password') is-invalid @enderror"
+        id="password"
+        name="password"
+        required
+    >
+
+    <button
+        type="button"
+        id="togglePassword"
+        class="password-toggle"
+        aria-label="Show password"
+    >
+      <i class="fa-solid fa-eye-slash"></i>
+    </button>
+</div>
+
+    @error('password')
+        <div class="text-danger mt-2">
+            {{ $message }}
+        </div>
+    @enderror
+
 
     <div class="form-check mt-2">
-      <input class="form-check-input" type="checkbox" id="remember" name="remember">
-      <label class="form-check-label" for="remember">Remember me</label>
+        <input
+            class="form-check-input"
+            type="checkbox"
+            id="remember"
+            name="remember"
+            value="1"
+        >
+
+        <label class="form-check-label" for="remember">
+            Remember me
+        </label>
     </div>
 
-    <button type="submit" class="btn continue-btn w-100 mt-3">Continue</button>
+    <button type="submit" class="btn continue-btn w-100 mt-3">
+        Continue
+    </button>
 
-  </form>
+</form>
 
   <div class="signup-row">
     <span>Don't have an account?</span>
   </div>
-  <a href="signup.html" class="signup-link">Sign up</a>
+  <a href="{{route('signup')}}" class="signup-link">Sign up</a>
 
 </div>
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
 
+    togglePassword.addEventListener('click', function () {
+
+        const isPassword = password.type === 'password';
+
+        password.type = isPassword ? 'text' : 'password';
+
+        this.innerHTML = isPassword
+            ? '<i class="fa-solid fa-eye"></i>'
+            : '<i class="fa-solid fa-eye-slash"></i>';
+
+        this.setAttribute(
+            'aria-label',
+            isPassword ? 'Hide password' : 'Show password'
+        );
+    });
+</script>
 </body>
 </html>

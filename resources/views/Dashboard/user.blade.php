@@ -58,7 +58,7 @@ active
                             <div class="prod-cell">
                                 <div class="prod-img">
                                     @if($u->profile_image)
-                                        <img src="{{ asset('storage/'.$u->profile_image) }}" alt="">
+                                        <img src="{{ asset($u->profile_image) }}" alt="">
                                     @else
                                         <img src="{{ asset('Dashboard_Assets/images/no-image.svg') }}" alt="">
                                     @endif

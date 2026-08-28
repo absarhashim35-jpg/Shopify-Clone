@@ -15,6 +15,13 @@
 
 <section class="kw-hero">
   <div class="container">
+ <div class="mb-3">
+       <h5 class="kw-breadcrumb-title">
+           <a href="{{ route('home') }}">Home</a>
+           <span class="kw-breadcrumb-sep">></span>
+           <span class="kw-breadcrumb-current">Privacy Policy</span>
+       </h5>
+    </div>
     <h1 class="kw-title">Frequently Asked <span class="accent">Questions</span></h1>
     <p class="kw-subtitle">Everything you need to know about Kalakar. Can't find the answer you're looking for? Reach out to our support team.</p>
     <div class="kw-search kw-search-light">
@@ -34,7 +41,7 @@
     <button class="kw-filter-pill" type="button">Technical</button>
   </div>
 
-  <div class="accordion kw-accordion mx-auto" style="max-width: 820px;" id="faqAccordion">
+  <div class="accordion kw-accordion mx-auto"  id="faqAccordion">
 
     <div class="accordion-item">
       <h2 class="accordion-header">
@@ -168,15 +175,88 @@
 
   </div>
 
-  <div class="kw-cta-card d-flex flex-wrap align-items-center justify-content-between gap-3 mx-auto mt-5" style="max-width: 820px;">
+  <div class="kw-cta-card d-flex flex-wrap align-items-center justify-content-between gap-3 mx-auto mt-5" >
     <div>
       <h4>Still need help?</h4>
       <p>Our support team is available 24/7 to assist you.</p>
     </div>
-    <a href="#" class="kw-btn-primary"><i class="fa-regular fa-envelope"></i> Contact Support</a>
+    <a href="{{route('report.problem')}}" class="kw-btn-primary"><i class="fa-regular fa-envelope"></i> Contact Support</a>
   </div>
 </section>
 
+    <footer class="kk-footer">
+        <div class="container-fluid kk-footer-top">
+            <div class="row gy-4">
+                <div class="col-12 col-lg-3 kk-footer-brand">
+                    <a href="#" class="kk-brand">
+                        <span class="kk-brand-icon"><i class="fa-solid fa-wave-square"></i></span>
+                        <span class="kk-brand-text">Kalakar<small>Feel Every Beat</small></span>
+                    </a>
+                    <p>
+                        Your ultimate destination for music and videos. Discover, play and
+                        feel every beat.
+                    </p>
+                    <div class="kk-social">
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3 kk-footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li>
+                            <a href="{{ route('help.center') }}">Help Center</a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('terms') }}">Terms &amp; Conditions</a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('privacy.policy') }}">Privacy Policy</a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('faq') }}">FAQ</a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('report.problem') }}">Report a Problem</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3 kk-footer-col">
+                    <h4>Let's Connect</h4>
+                    <ul class="kk-contact">
+                        <li><i class="fa-solid fa-envelope"></i>support@kalakar.com</li>
+                        <li><i class="fa-solid fa-phone"></i>+1 234 567 8900</li>
+                        <li><i class="fa-solid fa-location-dot"></i>New York, USA</li>
+                    </ul>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 col-xl-3 kk-footer-col">
+                    <h4>Subscribe to our newsletter</h4>
+                    <p>
+                        Get the latest updates, new releases and exclusive content
+                        delivered to your inbox.
+                    </p>
+                    <form class="kk-newsletter" id="newsletterForm">
+                        <input type="email" placeholder="Enter your email" required aria-label="Email address" />
+                        <button type="submit">Subscribe</button>
+                    </form>
+                    <p class="kk-newsletter-msg" id="newsletterMsg"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="kk-footer-bottom">
+            <p>&copy; 2026 Kalakar. All Rights Reserved.</p>
+            <p>Made with for music lovers</p>
+        </div>
+    </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

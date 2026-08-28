@@ -15,4 +15,14 @@ class Genre extends Model
         'genre_name',
         'description',
     ];
+    public function music()
+{
+    return $this->hasMany(Music::class, 'genre_id');
 }
+
+public function videos()
+{
+    return $this->hasMany(Video::class, 'genre_id');
+}
+}
+

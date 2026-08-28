@@ -79,8 +79,6 @@ active
             <th>Artist</th>
             <th>Album</th>
             <th>Genre</th>
-            <th>Views</th>
-            <th>Duration</th>
         </tr>
     </thead>
 
@@ -92,7 +90,7 @@ active
                 <div class="prod-cell">
                     <div class="prod-img">
                         @if($m->thumbnail)
-                            <img src="{{ asset('storage/'.$m->thumbnail) }}" alt="">
+                            <img src="{{ asset('Dashboard_Assets/music_thumbnails/'.$m->thumbnail) }}" alt="">
                         @else
                             <img src="{{ asset('Dashboard_Assets/images/no-image.svg') }}" alt="">
                         @endif
@@ -113,19 +111,8 @@ active
 
             <td>{{ $m->genre->genre_name ?? '-' }}</td>
 
-            <td>
-                <span class="qty-tag">{{ number_format($m->total_views) }}</span>
-            </td>
-
-            <td>
-                <span class="price-mono">
-                    @if($m->duration)
-                        {{ sprintf('%02d:%02d', intdiv($m->duration, 60), $m->duration % 60) }}
-                    @else
-                        -
-                    @endif
-                </span>
-            </td>
+           
+           
         </tr>
         @empty
         <tr>

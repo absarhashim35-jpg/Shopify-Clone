@@ -189,7 +189,7 @@
                         class="field-input"
                         name="description"
                         rows="5"
-                        placeholder="Video description"></textarea>
+                        placeholder="Song description"></textarea>
 
                 </div> 
 

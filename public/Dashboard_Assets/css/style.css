@@ -109,7 +109,33 @@ body{
     visibility:hidden;
     pointer-events:none;
 }
+.sidebar-close-btn {
+  display: none;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all var(--ease);
+}
 
+.sidebar-close-btn:hover {
+  background: #dd2222;
+  border-color: #dd2222;
+}
+
+@media (max-width: 768px) {
+  .sidebar-close-btn {
+    display: flex;
+  }
+}
 .sf-loader-card{
     width:min(90vw,720px);
     aspect-ratio:16/9;

@@ -1,31 +1,153 @@
 const bottomBar = document.getElementById("kk_Player_Bar");
 const sideBar = document.getElementById("kk_Now_Playing_Panel");
 let close = document.getElementById("Close");
-const playButtons = document.querySelectorAll(".kk-play-overlay");
 const miniPlayer = document.getElementById("kkMiniPlayer");
 const miniFullBtn = document.getElementById("miniFullBtn");
 
-playButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-       bottomBar.classList.add("is-active");
-    sideBar.classList.add("is-active");
-     miniPlayer.classList.remove("show");
+const comment = document.getElementById("comment");
+const musicCommentsSidebar = document.getElementById("musicCommentsSidebar");
+const musicCommentsClose = document.getElementById('musicCommentsClose');
+
+const kkNowPlayingArt = document.getElementById("kkNowPlayingArt");
+const kkNowPlayingVideoEl = document.getElementById("kkNowPlayingVideo");
+const audioElRef = document.getElementById("kkAudio");
+const queue = document.getElementById("queue");
+const music_queue = document.querySelector(".music-queue");
+const close_queue = document.querySelector(".music-queue-close");
+
+const searchToggleBtn = document.querySelector(".kk-search-toggle");
+const searchMobileForm = document.querySelector(".kk-search-mobile");
+
+if (searchToggleBtn && searchMobileForm) {
+    searchToggleBtn.addEventListener("click", () => {
+        searchMobileForm.classList.toggle("is-open");
     });
-});
-close.addEventListener("click", () => {
-    bottomBar.classList.remove("is-active");
+}
+
+window.openPlayerSidebar = function () {
+
+    clearPanels();
+
+    sideBar.classList.add("is-active");
+    document.body.classList.add("kk-sidebar-open");
+
+    bottomBar.classList.add("is-active");
+    miniPlayer.classList.remove("show");
+};
+
+
+function clearPanels() {
+
     sideBar.classList.remove("is-active");
-    //
+    music_queue.classList.remove("is-active");
+    musicCommentsSidebar.classList.remove("active");
+
+    document.body.classList.remove(
+        "kk-sidebar-open",
+        "kk-queue-open",
+        "kk-comments-open"
+    );
+}
+
+
+function openQueue() {
+
+    clearPanels();
+
+    music_queue.classList.add("is-active");
+    document.body.classList.add("kk-queue-open");
+}
+
+
+function closeQueueOpenSidebar() {
+
+    clearPanels();
+
+    sideBar.classList.add("is-active");
+    document.body.classList.add("kk-sidebar-open");
+}
+
+
+function openComments() {
+
+    clearPanels();
+
+    musicCommentsSidebar.classList.add("active");
+    document.body.classList.add("kk-comments-open");
+}
+
+
+function closeCommentsOpenSidebar() {
+
+    clearPanels();
+
+    sideBar.classList.add("is-active");
+    document.body.classList.add("kk-sidebar-open");
+}
+
+comment.addEventListener("click", () => {
+
+    openComments();
+
+});
+
+
+musicCommentsClose.addEventListener("click", () => {
+    closeCommentsOpenSidebar();
+
+});
+
+close.addEventListener("click", () => {
+
+    clearPanels();
+
+    bottomBar.classList.remove("is-active");
+
     miniPlayer.classList.add("show");
+
 });
+
 miniFullBtn.addEventListener("click", () => {
-  bottomBar.classList.add("is-active");
-  sideBar.classList.add("is-active");
 
-  miniPlayer.classList.remove("show");
+    bottomBar.classList.add("is-active");
+    miniPlayer.classList.remove("show");
+
+    openPlayerSidebar();
+
 });
 
-const heroSlides = [
+queue.addEventListener("click", () => {
+
+    if (currentAlbumId) {
+
+        songQueue.style.display = "flex";
+        videoQueue.style.display = "flex";
+
+    } else if (currentMediaType === "video") {
+
+        songQueue.style.display = "none";
+        videoQueue.style.display = "flex";
+
+    } else {
+
+        songQueue.style.display = "flex";
+        videoQueue.style.display = "none";
+
+    }
+
+    openQueue();
+
+});
+
+close_queue.addEventListener("click", () => {
+
+    closeQueueOpenSidebar();
+
+});
+
+const heroSlides = (
+    window.kkHeroSlides && window.kkHeroSlides.length
+) ? window.kkHeroSlides : [
     {
         badge: "Latest Release",
         title: "Lost In Love",
@@ -33,6 +155,7 @@ const heroSlides = [
         description:
             "Feel the magic of the voice that touches millions of hearts.",
         image: "https://images.pexels.com/photos/12653574/pexels-photo-12653574.jpeg?auto=compress&cs=tinysrgb&w=1600",
+        video: null
     },
     {
         badge: "Trending Now",
@@ -41,98 +164,190 @@ const heroSlides = [
         description:
             "A soulful journey through sound, crafted for late-night listening.",
         image: "https://images.pexels.com/photos/16118361/pexels-photo-16118361.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    },
-    {
-        badge: "Editor's Pick",
-        title: "Soulful Echoes",
-        artist: "Shreya Ghoshal",
-        description: "Timeless vocals wrapped in a lush, cinematic soundscape.",
-        image: "https://images.pexels.com/photos/10874810/pexels-photo-10874810.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    },
-    {
-        badge: "Fresh Drop",
-        title: "Desi Groove",
-        artist: "Guru Randhawa",
-        description: "High-energy beats built for the dance floor and beyond.",
-        image: "https://images.pexels.com/photos/33406913/pexels-photo-33406913.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    },
+        video: null
+    }
 ];
+
 const heroTrack = document.getElementById("heroTrack");
 const heroNext = document.getElementById("heroNext");
 const heroPrev = document.getElementById("heroPrev");
 
 let currentSlide = 0;
 
-function renderSlider() {
-    heroTrack.innerHTML = `
-    <article class="kk-hero-slide is-active"
-    style="--slide-img:url('${heroSlides[currentSlide].image}')">
+if (heroTrack) {
 
-        <div class="kk-hero-overlay"></div>
+    function renderSlider() {
 
-        <div class="kk-hero-content">
+        const slide = heroSlides[currentSlide];
+        const hasVideo = !!slide.video;
 
-            <span class="kk-badge-latest">${heroSlides[currentSlide].badge}</span>
+        heroTrack.innerHTML = `
+            <article
+                class="kk-hero-slide is-active"
+                style="--slide-img:url('${slide.image}')"
+            >
 
-            <h1 class="kk-hero-title">${heroSlides[currentSlide].title}</h1>
+                <div class="kk-hero-overlay"></div>
 
-            <p class="kk-hero-artist">${heroSlides[currentSlide].artist}</p>
+                <div class="kk-hero-content">
 
-            <p class="kk-hero-desc">${heroSlides[currentSlide].description}</p>
+                    <span class="kk-badge-latest">
+                        ${slide.badge}
+                    </span>
 
-            <div class="kk-hero-actions">
-                <button class="kk-btn kk-btn-play">
-                    <i class="fa-solid fa-play"></i>
-                    Play Now
-                </button>
+                    <h1 class="kk-hero-title">
+                        ${slide.title}
+                    </h1>
 
-                <button class="kk-btn kk-btn-watch">
-                    <i class="fa-solid fa-video"></i>
-                    Watch Video
-                </button>
-            </div>
+                    <p class="kk-hero-artist">
+                        ${slide.artist}
+                    </p>
 
-        </div>
+                    <p class="kk-hero-desc">
+                        ${slide.description}
+                    </p>
 
-    </article>
-    `;
+                    <div class="kk-hero-actions">
+
+                        <button
+                            class="kk-btn kk-btn-play"
+                            id="heroPlayBtn"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            Play Now
+                        </button>
+
+                       ${hasVideo ? `
+    <button
+        class="kk-btn kk-btn-watch"
+        id="heroWatchBtn"
+
+        data-video-src="${slide.video.src}"
+        data-video-title="${slide.video.title}"
+        data-video-id="${slide.video.id}"
+
+        data-artist-id="${slide.video.artist_id}"
+        data-album-id="${slide.video.album_id}"
+
+        data-video-artist="${slide.video.artist}"
+        data-video-artistbio="${slide.video.artistbio}"
+
+        data-video-image="${slide.video.image}"
+        data-video-artistimg="${slide.video.artistimg}"
+
+        aria-label="Play ${slide.video.title}"
+    >
+        <i class="fa-solid fa-video"></i>
+        Watch Video
+    </button>
+` : ''}
+
+                    </div>
+
+                </div>
+
+            </article>
+        `;
+
+        const playBtn = document.getElementById("heroPlayBtn");
+
+        if (playBtn) {
+
+            playBtn.addEventListener("click", () => {
+
+                if (slide.video) {
+
+                    playVideo({
+                        dataset: {
+                           videoSrc: slide.video,
+                        videoTitle: slide.title,
+                        videoArtist: slide.artist_name || slide.artist,
+                        videoArtistId: slide.artist_id || "",
+                        videoArtistBio: slide.artist_bio || "",
+                        videoArtistImg: slide.artist_image || "",
+                        videoImage: slide.video_thumbnail || slide.image,
+                        videoId: slide.video_id || ('hero-' + currentSlide)
+                        }
+                    });
+
+                } else {
+
+                    console.log("Is hero slide ke liye video available nahi hai.");
+
+                }
+
+            });
+
+        }
+
+       const watchBtn = document.getElementById("heroWatchBtn");
+
+if (watchBtn) {
+
+    watchBtn.addEventListener("click", () => {
+
+        playVideo(watchBtn);
+
+    });
+
+}
+    }
+
+    renderSlider();
+
+    heroNext.addEventListener("click", () => {
+
+        currentSlide++;
+
+        if (currentSlide >= heroSlides.length) {
+            currentSlide = 0;
+        }
+
+        renderSlider();
+
+    });
+
+    heroPrev.addEventListener("click", () => {
+
+        currentSlide--;
+
+        if (currentSlide < 0) {
+            currentSlide = heroSlides.length - 1;
+        }
+
+        renderSlider();
+
+    });
+
+    setInterval(() => {
+
+        currentSlide++;
+
+        if (currentSlide >= heroSlides.length) {
+            currentSlide = 0;
+        }
+
+        renderSlider();
+
+    }, 3000);
+
 }
 
-renderSlider();
-
-heroNext.addEventListener("click", () => {
-    currentSlide++;
-    if (currentSlide >= heroSlides.length) {
-        currentSlide = 0;
-    }
-
-    renderSlider();
-});
-heroPrev.addEventListener("click", () => {
-    currentSlide--;
-
-    if (currentSlide < 0) {
-        currentSlide = heroSlides.length - 1;
-    }
-
-    renderSlider();
-});
-setInterval(() => {
-    currentSlide++;
-
-    if (currentSlide >= heroSlides.length) {
-        currentSlide = 0;
-    }
-
-    renderSlider();
-}, 3000);
 
 let modal = document.getElementById("kk_NowPlaying_Full");
 let expend_btn = document.getElementById("kkExpandBtn");
 let minimize_btn = document.getElementById("kkNpfMinimize");
+
 expend_btn.addEventListener("click", () => {
     modal.className = "kk-npf-overlay is-active ";
+    if (currentMediaType === "video") {
+        showVideoInFullPage();
+    }
 });
+
 minimize_btn.addEventListener("click", () => {
     modal.className = "kk-npf-overlay";
+    if (currentMediaType === "video") {
+        restoreVideoToSidebar();
+    }
 });

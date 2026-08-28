@@ -37,7 +37,6 @@ active
                         <th>Album</th>
                         <th>Genre</th>
                         <th>Language</th>
-                        <th>Views</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -67,7 +66,6 @@ active
                         <td><span class="badge-cat">{{ $v->album->album_name ?? '-' }}</span></td>
                         <td>{{ $v->genre->genre_name ?? '-' }}</td>
                         <td>{{ $v->language->language_name ?? '-' }}</td>
-                        <td><span class="qty-tag">{{ $v->total_view }}</span></td>
 
                         <td>
                             <div class="action-wrap">

@@ -14,4 +14,14 @@ class Year extends Model
     protected $fillable = [
         'year_value',
     ];
+
+    public function music()
+    {
+        return $this->hasMany(Music::class, 'year_id', 'year_id');
+    }
+
+    public function videos()
+    {
+        return $this->hasMany(Video::class, 'year_id', 'year_id');
+    }
 }

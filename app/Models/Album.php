@@ -22,4 +22,8 @@ class Album extends Model
     {
         return $this->belongsTo(Artist::class, 'artist_id', 'artist_id');
     }
+    public function musics()
+{
+    return $this->hasMany(Music::class, 'album_id', 'album_id');
+}
 }

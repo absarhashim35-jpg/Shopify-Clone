@@ -21,3 +21,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+let burger_btn = document.querySelector('.burger-btn');
+let sidebar = document.querySelector('.sidebar');
+let close_btn = document.querySelector('#sidebarCloseBtn');
+burger_btn.addEventListener('click',()=>{
+   sidebar.classList.add("open")
+})
+close_btn.addEventListener("click",()=>{
+    sidebar.classList.remove("open")
+})

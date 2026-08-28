@@ -54,7 +54,7 @@ active
                             <div class="prod-cell">
                                 <div class="prod-img">
                                     @if($al->cover_image)
-                                        <img src="{{ asset('Dashboard_Assets/music_thumbnails'.$al->cover_image) }}" alt="">
+                                        <img src="{{ asset('Dashboard_Assets/album_images/'.$al->cover_image) }}" alt="">
                                     @else
                                         <img src="{{ asset('Dashboard_Assets/images/no-image.svg') }}" alt="">
                                     @endif

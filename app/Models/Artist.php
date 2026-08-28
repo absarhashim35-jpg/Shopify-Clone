@@ -15,4 +15,18 @@ class Artist extends Model
         'artist_image',
         'biography',
     ];
+    public function musics()
+    {
+        return $this->hasMany(Music::class, 'artist_id');
+    }
+
+    public function albums()
+    {
+        return $this->hasMany(Album::class, 'artist_id');
+    }
+
+    public function videos()
+    {
+        return $this->hasMany(Video::class, 'artist_id');
+    }
 }

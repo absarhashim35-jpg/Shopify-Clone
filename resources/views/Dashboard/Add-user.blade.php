@@ -56,6 +56,19 @@ active
                     </div>
 
                 </div>
+
+
+                    <div class="field">
+                        <label class="field-label">Gender</label>
+                        <select class="field-input" name="gender">
+                            <option value="">Select Gender</option>
+                            <option value="Male" {{ old('gender') == 'Male' ? 'selected' : '' }}>Male</option>
+                            <option value="Female" {{ old('gender') == 'Female' ? 'selected' : '' }}>Female</option>
+                            <option value="Other" {{ old('gender') == 'Other' ? 'selected' : '' }}>Other</option>
+                        </select>
+                    </div>
+
+
                 <div class="field">
                     <label class="field-label">Address</label>
                     <textarea class="field-input" name="address" rows="3   " placeholder="Address"></textarea>

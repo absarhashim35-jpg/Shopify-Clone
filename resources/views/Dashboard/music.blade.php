@@ -37,8 +37,6 @@ active
                         <th>Album</th>
                         <th>Genre</th>
                         <th>Language</th>
-                        <th>Year</th>
-                        <th>Views</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -69,7 +67,6 @@ active
                         <td>{{ $m->genre->genre_name ?? '-' }}</td>
                         <td>{{ $m->language->language_name ?? '-' }}</td>
                         <td>{{ $m->year->year_value ?? '-' }}</td>
-                        <td><span class="qty-tag">{{ $m->total_views }}</span></td>
 
                         <td>
                             <div class="action-wrap">

@@ -17,7 +17,7 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('Website.login');
+        return view('dashboard.login');
     }
 
     /**

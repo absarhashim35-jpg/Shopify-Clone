@@ -56,6 +56,21 @@ active
                     </div>
 
                 </div>
+
+                <div class="grid-2">
+
+                    <div class="field">
+                        <label class="field-label">Gender</label>
+                        <select class="field-input" name="gender">
+                            <option value="">Select Gender</option>
+                            <option value="Male" @selected($user_edit->gender == 'Male')>Male</option>
+                            <option value="Female" @selected($user_edit->gender == 'Female')>Female</option>
+                            <option value="Other" @selected($user_edit->gender == 'Other')>Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
                 <div class="field">
                     <label class="field-label">Address</label>
                     <textarea class="field-input" name="address" rows="3   ">{{ $user_edit->address }}</textarea>
@@ -70,7 +85,7 @@ active
                     <label class="field-label">User Image</label>
 
                     @if($user_edit->profile_image)
-                        <img src="{{ asset('storage/'.$user_edit->profile_image) }}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;margin-bottom:10px;" alt="">
+                        <img src="{{ asset($user_edit->profile_image) }}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;margin-bottom:10px;" alt="">
                     @endif
 
                     <label class="upload-area">
